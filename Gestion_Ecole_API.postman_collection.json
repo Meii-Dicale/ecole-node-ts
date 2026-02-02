@@ -1,0 +1,902 @@
+{
+	"info": {
+		"_postman_id": "gestion-ecole-api-collection",
+		"name": "Gestion École API",
+		"description": "Collection Postman pour l'API de gestion d'école - Tests complets pour Étudiants, Cours et Inscriptions",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Étudiants",
+			"item": [
+				{
+					"name": "GET - Liste tous les étudiants",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/etudiants",
+							"host": ["{{base_url}}"],
+							"path": ["api", "etudiants"]
+						}
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Response is an array\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.be.an('array');",
+									"});",
+									"",
+									"pm.test(\"Each student has required fields\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    if (jsonData.length > 0) {",
+									"        pm.expect(jsonData[0]).to.have.property('id');",
+									"        pm.expect(jsonData[0]).to.have.property('firstName');",
+									"        pm.expect(jsonData[0]).to.have.property('lastName');",
+									"        pm.expect(jsonData[0]).to.have.property('email');",
+									"        pm.expect(jsonData[0]).to.have.property('etudiantNumber');",
+									"    }",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				},
+				{
+					"name": "GET - Récupérer un étudiant par ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/etudiants/{{etudiant_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "etudiants", "{{etudiant_id}}"]
+						}
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Response has student data\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('id');",
+									"    pm.expect(jsonData).to.have.property('firstName');",
+									"    pm.expect(jsonData).to.have.property('lastName');",
+									"    pm.expect(jsonData).to.have.property('email');",
+									"});",
+									"",
+									"pm.test(\"Student ID matches\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.id).to.eql(parseInt(pm.environment.get('etudiant_id')));",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				},
+				{
+					"name": "POST - Créer un nouvel étudiant",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"firstName\": \"Test\",\n    \"lastName\": \"Étudiant\",\n    \"email\": \"test.etudiant@email.com\",\n    \"dateOfBirth\": \"2000-01-15\",\n    \"etudiantNumber\": \"ETU999\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/etudiants",
+							"host": ["{{base_url}}"],
+							"path": ["api", "etudiants"]
+						}
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test(\"Student created successfully\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('id');",
+									"    pm.expect(jsonData.firstName).to.eql('Test');",
+									"    pm.expect(jsonData.lastName).to.eql('Étudiant');",
+									"    pm.expect(jsonData.email).to.eql('test.etudiant@email.com');",
+									"    ",
+									"    // Sauvegarder l'ID pour les tests suivants",
+									"    pm.environment.set('etudiant_id', jsonData.id);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				},
+				{
+					"name": "PUT - Mettre à jour un étudiant",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"firstName\": \"Test\",\n    \"lastName\": \"Étudiant Modifié\",\n    \"email\": \"test.modifie@email.com\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/etudiants/{{etudiant_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "etudiants", "{{etudiant_id}}"]
+						}
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Student updated successfully\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.lastName).to.eql('Étudiant Modifié');",
+									"    pm.expect(jsonData.email).to.eql('test.modifie@email.com');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				},
+				{
+					"name": "DELETE - Supprimer un étudiant",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/etudiants/{{etudiant_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "etudiants", "{{etudiant_id}}"]
+						}
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 204\", function () {",
+									"    pm.response.to.have.status(204);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				},
+				{
+					"name": "GET - Erreur 404 étudiant inexistant",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/etudiants/99999",
+							"host": ["{{base_url}}"],
+							"path": ["api", "etudiants", "99999"]
+						}
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"",
+									"pm.test(\"Error message is correct\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.error).to.eql('Etudiant not found');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Cours",
+			"item": [
+				{
+					"name": "GET - Liste tous les cours",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/cours",
+							"host": ["{{base_url}}"],
+							"path": ["api", "cours"]
+						}
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Response is an array\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.be.an('array');",
+									"});",
+									"",
+									"pm.test(\"Each course has required fields\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    if (jsonData.length > 0) {",
+									"        pm.expect(jsonData[0]).to.have.property('id');",
+									"        pm.expect(jsonData[0]).to.have.property('code');",
+									"        pm.expect(jsonData[0]).to.have.property('name');",
+									"        pm.expect(jsonData[0]).to.have.property('credits');",
+									"        pm.expect(jsonData[0]).to.have.property('maxEtudiants');",
+									"    }",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				},
+				{
+					"name": "GET - Liste cours disponibles (places libres)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/cours?available=true",
+							"host": ["{{base_url}}"],
+							"path": ["api", "cours"],
+							"query": [
+								{
+									"key": "available",
+									"value": "true"
+								}
+							]
+						}
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Response is an array\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.be.an('array');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				},
+				{
+					"name": "GET - Récupérer un cours par ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/cours/{{cours_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "cours", "{{cours_id}}"]
+						}
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Response has course data\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('id');",
+									"    pm.expect(jsonData).to.have.property('code');",
+									"    pm.expect(jsonData).to.have.property('name');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				},
+				{
+					"name": "POST - Créer un nouveau cours",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"code\": \"TEST101\",\n    \"name\": \"Cours de Test\",\n    \"description\": \"Description du cours de test\",\n    \"credits\": 3,\n    \"maxEtudiants\": 20\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/cours",
+							"host": ["{{base_url}}"],
+							"path": ["api", "cours"]
+						}
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test(\"Course created successfully\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('id');",
+									"    pm.expect(jsonData.code).to.eql('TEST101');",
+									"    pm.expect(jsonData.name).to.eql('Cours de Test');",
+									"    pm.expect(jsonData.credits).to.eql(3);",
+									"    ",
+									"    // Sauvegarder l'ID pour les tests suivants",
+									"    pm.environment.set('cours_id', jsonData.id);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				},
+				{
+					"name": "PUT - Mettre à jour un cours",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Cours de Test Modifié\",\n    \"description\": \"Description modifiée\",\n    \"maxEtudiants\": 25\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/cours/{{cours_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "cours", "{{cours_id}}"]
+						}
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Course updated successfully\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.name).to.eql('Cours de Test Modifié');",
+									"    pm.expect(jsonData.maxEtudiants).to.eql(25);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				},
+				{
+					"name": "DELETE - Supprimer un cours",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/cours/{{cours_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "cours", "{{cours_id}}"]
+						}
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 204\", function () {",
+									"    pm.response.to.have.status(204);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Inscriptions",
+			"item": [
+				{
+					"name": "GET - Liste toutes les inscriptions",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/inscriptions",
+							"host": ["{{base_url}}"],
+							"path": ["api", "inscriptions"]
+						}
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Response is an array\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.be.an('array');",
+									"});",
+									"",
+									"pm.test(\"Each inscription has required fields\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    if (jsonData.length > 0) {",
+									"        pm.expect(jsonData[0]).to.have.property('id');",
+									"        pm.expect(jsonData[0]).to.have.property('etudiantId');",
+									"        pm.expect(jsonData[0]).to.have.property('coursId');",
+									"        pm.expect(jsonData[0]).to.have.property('dateInscription');",
+									"    }",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				},
+				{
+					"name": "GET - Inscriptions par étudiant",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/inscriptions?etudiantId={{etudiant_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "inscriptions"],
+							"query": [
+								{
+									"key": "etudiantId",
+									"value": "{{etudiant_id}}"
+								}
+							]
+						}
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"All inscriptions belong to the student\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    var etudiantId = parseInt(pm.environment.get('etudiant_id'));",
+									"    jsonData.forEach(function(inscription) {",
+									"        pm.expect(inscription.etudiantId).to.eql(etudiantId);",
+									"    });",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				},
+				{
+					"name": "GET - Récupérer une inscription par ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/inscriptions/{{inscription_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "inscriptions", "{{inscription_id}}"]
+						}
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Response has inscription data\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('id');",
+									"    pm.expect(jsonData).to.have.property('etudiantId');",
+									"    pm.expect(jsonData).to.have.property('coursId');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				},
+				{
+					"name": "POST - Créer une nouvelle inscription",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"etudiantId\": {{etudiant_id}},\n    \"coursId\": {{cours_id}},\n    \"dateInscription\": \"2024-01-20\",\n    \"note\": null\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/inscriptions",
+							"host": ["{{base_url}}"],
+							"path": ["api", "inscriptions"]
+						}
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test(\"Inscription created successfully\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('id');",
+									"    pm.expect(jsonData.etudiantId).to.eql(parseInt(pm.environment.get('etudiant_id')));",
+									"    pm.expect(jsonData.coursId).to.eql(parseInt(pm.environment.get('cours_id')));",
+									"    ",
+									"    // Sauvegarder l'ID pour les tests suivants",
+									"    pm.environment.set('inscription_id', jsonData.id);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				},
+				{
+					"name": "PUT - Mettre à jour une inscription (ajouter/modifier note)",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"note\": 15.5\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/inscriptions/{{inscription_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "inscriptions", "{{inscription_id}}"]
+						}
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Note updated successfully\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(parseFloat(jsonData.note)).to.eql(15.5);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				},
+				{
+					"name": "DELETE - Supprimer une inscription",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/inscriptions/{{inscription_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "inscriptions", "{{inscription_id}}"]
+						}
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 204\", function () {",
+									"    pm.response.to.have.status(204);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				},
+				{
+					"name": "POST - Erreur: Inscription doublon",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"etudiantId\": 1,\n    \"coursId\": 1,\n    \"dateInscription\": \"2024-01-20\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/inscriptions",
+							"host": ["{{base_url}}"],
+							"path": ["api", "inscriptions"]
+						}
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test(\"Error message indicates duplicate\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.error).to.include('déjà inscrit');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				},
+				{
+					"name": "POST - Erreur: Note invalide (> 20)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"etudiantId\": 1,\n    \"coursId\": 2,\n    \"dateInscription\": \"2024-01-20\",\n    \"note\": 25\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/inscriptions",
+							"host": ["{{base_url}}"],
+							"path": ["api", "inscriptions"]
+						}
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test(\"Error message indicates invalid note\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.error).to.include('entre 0 et 20');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				},
+				{
+					"name": "POST - Erreur: Étudiant inexistant",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"etudiantId\": 99999,\n    \"coursId\": 1,\n    \"dateInscription\": \"2024-01-20\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/inscriptions",
+							"host": ["{{base_url}}"],
+							"path": ["api", "inscriptions"]
+						}
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"",
+									"pm.test(\"Error message indicates student not found\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.error).to.eql('Etudiant not found');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				},
+				{
+					"name": "POST - Erreur: Cours inexistant",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"etudiantId\": 1,\n    \"coursId\": 99999,\n    \"dateInscription\": \"2024-01-20\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/inscriptions",
+							"host": ["{{base_url}}"],
+							"path": ["api", "inscriptions"]
+						}
+					},
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"",
+									"pm.test(\"Error message indicates course not found\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.error).to.eql('Cours not found');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					]
+				}
+			]
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:3000",
+			"type": "string"
+		},
+		{
+			"key": "etudiant_id",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "cours_id",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "inscription_id",
+			"value": "",
+			"type": "string"
+		}
+	]
+}
